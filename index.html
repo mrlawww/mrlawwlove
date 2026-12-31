@@ -53,6 +53,38 @@
       z-index: 15;
     }
 
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      overflow: hidden;
+    }
+
+    .burst-heart {
+      position: fixed;
+      left: 0;
+      top: 0;
+      color: #d64579;
+      font-weight: 700;
+      user-select: none;
+      pointer-events: none;
+      text-shadow: 0 4px 12px rgba(214, 69, 121, 0.28);
+      will-change: transform, opacity;
+      animation: heartBurst var(--dur, 900ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes heartBurst {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) translate(0, 0) scale(0.5) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, -60px)) scale(var(--scale, 1.25)) rotate(var(--rot, 25deg));
+      }
+    }
+
     .intro-screen {
       position: fixed;
       inset: 0;
@@ -270,7 +302,7 @@
       padding: 22px 18px;
       text-align: center;
       opacity: 0;
-      transform: scale(0.92);
+      transform: scale(0.94);
       transition: opacity 0.5s ease 0.15s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
     }
 
@@ -299,6 +331,20 @@
       margin-top: 10px;
     }
 
+    .reveal-line {
+      opacity: 0;
+      transform: translateY(14px);
+      filter: blur(4px);
+      transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), filter 0.75s ease;
+      transition-delay: var(--delay, 0ms);
+    }
+
+    body.opened .reveal-line {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
     .love {
       text-align: center;
       font-size: 20px;
@@ -312,11 +358,21 @@
       width: 96px;
       height: auto;
       z-index: 6;
-      cursor: pointer;
+      cursor: grab;
+      touch-action: none;
       filter: drop-shadow(0 6px 12px rgba(31, 79, 130, 0.18));
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
       user-select: none;
+      -webkit-user-drag: none;
       opacity: 0;
+    }
+
+    .cat.dragging {
+      cursor: grabbing;
+      animation: none !important;
+      transition: none !important;
+      z-index: 22;
+      filter: drop-shadow(0 12px 20px rgba(31, 79, 130, 0.28));
     }
 
     body.opened .cat {
@@ -359,6 +415,7 @@
 </head>
 <body>
   <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
 
   <audio id="bgMusic" src="addiction.mp3" loop preload="auto"></audio>
 
@@ -397,18 +454,18 @@
   <img src="cat4.png" alt="Котик 4" class="cat cat-br" />
 
   <main class="card">
-    <h1>Лерочка, с Новым годом! Любовь мояя</h1>
+    <h1 class="reveal-line" style="--delay: 250ms;">Лерочка, с Новым годом! Любовь мояя</h1>
     <div class="message">
-      <p>
+      <p class="reveal-line" style="--delay: 650ms;">
         Спасибо, что ты самая лучшая девушка. Ты очень старательная, внимательная и добрая, а ещё самая красиваяя &lt;3
       </p>
-      <p>
+      <p class="reveal-line" style="--delay: 1150ms;">
         Надеюсь, что грусть, которая была у тебя в этом году, не перейдёт в новый год, ведь я хочу пожелать тебе самого счастливого, прекрасного и чудесного Нового года! Чтобы у тебя точно сбылись все цели, которые ты запланировала, и чтобы ты стала ещё удачливее, чем в прошлом году.
       </p>
-      <p>
+      <p class="reveal-line" style="--delay: 1700ms;">
         Самое главное - не болей в этом новом году так много, ешь хорошо и вкусно, и знай, что я буду с тобой всегда. Ты для меня очень-очень много значишь.
       </p>
-      <p class="love">Я тебя люблю ♡</p>
+      <p class="love reveal-line" style="--delay: 2250ms;">Я тебя люблю ♡</p>
     </div>
   </main>
 
@@ -418,6 +475,7 @@
     const bgMusic = document.getElementById("bgMusic");
     const audioToggle = document.getElementById("audioToggle");
     const spinningLayer = document.getElementById("spinningCatsLayer");
+    const heartsLayer = document.getElementById("heartsLayer");
 
     function updateAudioIcon() {
       const isPlaying = !bgMusic.paused;
@@ -453,6 +511,36 @@
       };
       img.src = src;
     });
+
+    function spawnHeartBurst(x, y) {
+      const count = 12;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "burst-heart";
+        el.textContent = "♡";
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.45 - 0.225);
+        const dist = 42 + Math.random() * 68;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist - 18;
+        const size = 16 + Math.random() * 14;
+        const dur = 680 + Math.random() * 380;
+        const rot = (Math.random() * 70 - 35).toFixed(1) + "deg";
+        const scale = (0.95 + Math.random() * 0.55).toFixed(2);
+
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.fontSize = size + "px";
+        el.style.setProperty("--dx", dx.toFixed(1) + "px");
+        el.style.setProperty("--dy", dy.toFixed(1) + "px");
+        el.style.setProperty("--dur", dur.toFixed(0) + "ms");
+        el.style.setProperty("--rot", rot);
+        el.style.setProperty("--scale", scale);
+
+        heartsLayer.appendChild(el);
+        setTimeout(() => el.remove(), dur + 60);
+      }
+    }
 
     // Встроенный снегопад на Canvas
     const snowCanvas = document.getElementById("snowCanvas");
@@ -530,11 +618,51 @@
       spinningLayer.appendChild(img);
     });
 
+    // Перетаскивание котиков + взрыв сердечек ♡ при нажатии
     document.querySelectorAll(".cat").forEach((cat) => {
-      cat.addEventListener("click", () => {
-        cat.classList.toggle("pop");
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      cat.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+
+        const rect = cat.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+
+        cat.setPointerCapture(e.pointerId);
+        cat.classList.add("dragging");
+        cat.style.animation = "none";
+        cat.style.left = rect.left + "px";
+        cat.style.top = rect.top + "px";
+        cat.style.right = "auto";
+        cat.style.bottom = "auto";
+        cat.style.transform = "scale(1.08)";
       });
-    });
-  </script>
-</body>
-</html>
+
+      cat.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+
+        const maxX = window.innerWidth - cat.offsetWidth;
+        const maxY = window.innerHeight - cat.offsetHeight;
+        const nextX = Math.max(-24, Math.min(maxX + 24, e.clientX - offsetX));
+        const nextY = Math.max(-24, Math.min(maxY + 24, e.clientY - offsetY));
+
+        cat.style.left = nextX + "px";
+        cat.style.top = nextY + "px";
+      });
+
+      const finishDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        cat.classList.remove
