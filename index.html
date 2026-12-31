@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -53,48 +54,16 @@
       z-index: 15;
     }
 
-    .hearts-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 30;
-      overflow: hidden;
-    }
-
-    .burst-heart {
-      position: fixed;
-      left: 0;
-      top: 0;
-      color: #d64579;
-      font-weight: 700;
-      user-select: none;
-      pointer-events: none;
-      text-shadow: 0 4px 12px rgba(214, 69, 121, 0.28);
-      will-change: transform, opacity;
-      animation: heartBurst var(--dur, 900ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes heartBurst {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) translate(0, 0) scale(0.5) rotate(0deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, -60px)) scale(var(--scale, 1.25)) rotate(var(--rot, 25deg));
-      }
-    }
-
     .intro-screen {
       position: fixed;
       inset: 0;
-      z-index: 40;
+      z-index: 20;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       background: var(--sky-bg);
-      transition: opacity 0.55s ease, visibility 0.55s ease;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
       padding: 24px;
     }
 
@@ -185,7 +154,6 @@
       border-radius: 999px;
       box-shadow: 0 14px 34px rgba(45, 92, 138, 0.2), 0 0 0 6px rgba(255, 255, 255, 0.35);
       cursor: pointer;
-      touch-action: manipulation;
       animation: floatBtn 2.4s ease-in-out infinite;
       transition: transform 0.2s ease, background 0.2s ease;
     }
@@ -201,8 +169,13 @@
       pointer-events: none;
     }
 
-    .open-btn::before { left: 16px; }
-    .open-btn::after { right: 16px; }
+    .open-btn::before {
+      left: 16px;
+    }
+
+    .open-btn::after {
+      right: 16px;
+    }
 
     .open-btn:active {
       transform: scale(0.95);
@@ -298,7 +271,7 @@
       padding: 22px 18px;
       text-align: center;
       opacity: 0;
-      transform: scale(0.94);
+      transform: scale(0.92);
       transition: opacity 0.5s ease 0.15s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
     }
 
@@ -327,20 +300,6 @@
       margin-top: 10px;
     }
 
-    .reveal-line {
-      opacity: 0;
-      transform: translateY(14px);
-      filter: blur(4px);
-      transition: opacity 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), filter 0.75s ease;
-      transition-delay: var(--delay, 0ms);
-    }
-
-    body.opened .reveal-line {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-
     .love {
       text-align: center;
       font-size: 20px;
@@ -354,24 +313,16 @@
       width: 96px;
       height: auto;
       z-index: 6;
-      cursor: grab;
-      touch-action: none;
+      cursor: pointer;
       filter: drop-shadow(0 6px 12px rgba(31, 79, 130, 0.18));
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
       user-select: none;
-      -webkit-user-drag: none;
       opacity: 0;
     }
 
-    .cat.dragging {
-      cursor: grabbing;
-      animation: none !important;
-      transition: none !important;
-      z-index: 22;
-      filter: drop-shadow(0 12px 20px rgba(31, 79, 130, 0.28));
+    body.opened .cat {
+      opacity: 1;
     }
-
-    body.opened .cat { opacity: 1; }
 
     .cat-tl { top: max(0px, env(safe-area-inset-top)); left: 0; }
     .cat-tr { top: max(0px, env(safe-area-inset-top)); right: 0; }
@@ -393,23 +344,59 @@
       0%, 100% { transform: translate(-42%, -42%) rotate(12deg); }
       50% { transform: translate(8px, 8px) rotate(16deg); }
     }
+
     @keyframes peek-tr {
       0%, 100% { transform: translate(42%, -42%) rotate(-12deg); }
       50% { transform: translate(-8px, 8px) rotate(-16deg); }
     }
+
     @keyframes peek-bl {
       0%, 100% { transform: translate(-42%, 42%) rotate(-8deg); }
       50% { transform: translate(8px, -8px) rotate(-12deg); }
     }
+
     @keyframes peek-br {
       0%, 100% { transform: translate(42%, 42%) rotate(8deg); }
       50% { transform: translate(-8px, -8px) rotate(12deg); }
+    }
+
+    .heart-burst {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      color: #ff6b9d;
+      font-family: sans-serif;
+      font-size: var(--heart-size, 24px);
+      font-weight: bold;
+      text-shadow: 0 2px 8px rgba(255, 105, 157, 0.3);
+      animation: heartFly 950ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes heartFly {
+      0% {
+        transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.3) rotate(10deg);
+      }
+      100% {
+        transform:
+          translate(
+            calc(-50% + var(--dx)),
+            calc(-50% + var(--dy))
+          )
+          scale(0.7)
+          rotate(var(--rotation));
+        opacity: 0;
+      }
     }
   </style>
 </head>
 <body>
   <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
-  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
 
   <audio id="bgMusic" src="addiction.mp3" loop preload="auto"></audio>
 
@@ -448,18 +435,18 @@
   <img src="cat4.png" alt="Котик 4" class="cat cat-br" />
 
   <main class="card">
-    <h1 class="reveal-line" style="--delay: 250ms;">Лерочка, с Новым годом! Любовь мояя</h1>
+    <h1>Лерочка, с Новым годом! Любовь мояя</h1>
     <div class="message">
-      <p class="reveal-line" style="--delay: 650ms;">
+      <p>
         Спасибо, что ты самая лучшая девушка. Ты очень старательная, внимательная и добрая, а ещё самая красиваяя &lt;3
       </p>
-      <p class="reveal-line" style="--delay: 1150ms;">
+      <p>
         Надеюсь, что грусть, которая была у тебя в этом году, не перейдёт в новый год, ведь я хочу пожелать тебе самого счастливого, прекрасного и чудесного Нового года! Чтобы у тебя точно сбылись все цели, которые ты запланировала, и чтобы ты стала ещё удачливее, чем в прошлом году.
       </p>
-      <p class="reveal-line" style="--delay: 1700ms;">
+      <p>
         Самое главное - не болей в этом новом году так много, ешь хорошо и вкусно, и знай, что я буду с тобой всегда. Ты для меня очень-очень много значишь.
       </p>
-      <p class="love reveal-line" style="--delay: 2250ms;">Я тебя люблю ♡</p>
+      <p class="love">Я тебя люблю ♡</p>
     </div>
   </main>
 
@@ -469,7 +456,6 @@
     const bgMusic = document.getElementById("bgMusic");
     const audioToggle = document.getElementById("audioToggle");
     const spinningLayer = document.getElementById("spinningCatsLayer");
-    const heartsLayer = document.getElementById("heartsLayer");
 
     function updateAudioIcon() {
       const isPlaying = !bgMusic.paused;
@@ -479,19 +465,11 @@
       audioToggle.title = label;
     }
 
-    function openGreeting() {
+    openBtn.addEventListener("click", () => {
       introScreen.classList.add("hidden");
       document.body.classList.add("opened");
-      if (bgMusic) {
-        bgMusic.play().then(updateAudioIcon).catch(updateAudioIcon);
-      }
-    }
-
-    openBtn.addEventListener("click", openGreeting);
-    openBtn.addEventListener("touchend", (e) => {
-      e.preventDefault();
-      openGreeting();
-    }, { passive: false });
+      bgMusic.play().then(updateAudioIcon).catch(updateAudioIcon);
+    });
 
     audioToggle.addEventListener("click", () => {
       if (bgMusic.paused) {
@@ -513,36 +491,6 @@
       };
       img.src = src;
     });
-
-    function spawnHeartBurst(x, y) {
-      const count = 12;
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement("span");
-        el.className = "burst-heart";
-        el.textContent = "♡";
-
-        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.45 - 0.225);
-        const dist = 42 + Math.random() * 68;
-        const dx = Math.cos(angle) * dist;
-        const dy = Math.sin(angle) * dist - 18;
-        const size = 16 + Math.random() * 14;
-        const dur = 680 + Math.random() * 380;
-        const rot = (Math.random() * 70 - 35).toFixed(1) + "deg";
-        const scale = (0.95 + Math.random() * 0.55).toFixed(2);
-
-        el.style.left = x + "px";
-        el.style.top = y + "px";
-        el.style.fontSize = size + "px";
-        el.style.setProperty("--dx", dx.toFixed(1) + "px");
-        el.style.setProperty("--dy", dy.toFixed(1) + "px");
-        el.style.setProperty("--dur", dur.toFixed(0) + "ms");
-        el.style.setProperty("--rot", rot);
-        el.style.setProperty("--scale", scale);
-
-        heartsLayer.appendChild(el);
-        setTimeout(() => el.remove(), dur + 60);
-      }
-    }
 
     const snowCanvas = document.getElementById("snowCanvas");
     const snowCtx = snowCanvas.getContext("2d");
@@ -591,15 +539,17 @@
       }
       requestAnimationFrame(drawSnow);
     }
+
     requestAnimationFrame(drawSnow);
 
     const catSources = ["cat1.png", "cat2.png", "cat3.png", "cat4.png"];
+
     const spinSpots = [
       { top: "10%", left: "16%", size: 46, dur: 11, dir: "normal", alpha: 0.28 },
       { top: "14%", left: "78%", size: 54, dur: 15, dir: "reverse", alpha: 0.25 },
-      { top: "28%", left: "9%",  size: 40, dur: 9,  dir: "normal", alpha: 0.30 },
+      { top: "28%", left: "9%", size: 40, dur: 9, dir: "normal", alpha: 0.30 },
       { top: "34%", left: "88%", size: 44, dur: 13, dir: "reverse", alpha: 0.26 },
-      { top: "56%", left: "6%",  size: 50, dur: 16, dir: "reverse", alpha: 0.24 },
+      { top: "56%", left: "6%", size: 50, dur: 16, dir: "reverse", alpha: 0.24 },
       { top: "62%", left: "86%", size: 42, dur: 10, dir: "normal", alpha: 0.29 },
       { top: "80%", left: "22%", size: 48, dur: 12, dir: "reverse", alpha: 0.27 },
       { top: "84%", left: "74%", size: 52, dur: 14, dir: "normal", alpha: 0.25 }
@@ -620,46 +570,52 @@
     });
 
     document.querySelectorAll(".cat").forEach((cat) => {
-      let dragging = false;
-      let moved = false;
-      let startX = 0;
-      let startY = 0;
-      let offsetX = 0;
-      let offsetY = 0;
-
-      cat.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        moved = false;
-        startX = e.clientX;
-        startY = e.clientY;
+      cat.addEventListener("click", () => {
+        cat.classList.toggle("pop");
 
         const rect = cat.getBoundingClientRect();
-        offsetX = e.clientX - rect.left;
-        offsetY = e.clientY - rect.top;
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
 
-        cat.setPointerCapture(e.pointerId);
-        cat.classList.add("dragging");
-        cat.style.animation = "none";
-        cat.style.left = rect.left + "px";
-        cat.style.top = rect.top + "px";
-        cat.style.right = "auto";
-        cat.style.bottom = "auto";
-        cat.style.transform = "scale(1.08)";
+        const heartCount = 18;
+
+        for (let i = 0; i < heartCount; i++) {
+          const heart = document.createElement("span");
+          heart.className = "heart-burst";
+          heart.textContent = "♡";
+
+          const angle = (Math.PI * 2 * i / heartCount)
+            + (Math.random() - 0.5) * 0.5;
+
+          const distance = 55 + Math.random() * 95;
+
+          const dx = Math.cos(angle) * distance;
+          const dy = Math.sin(angle) * distance;
+
+          heart.style.left = centerX + "px";
+          heart.style.top = centerY + "px";
+
+          heart.style.setProperty("--dx", dx + "px");
+          heart.style.setProperty("--dy", dy + "px");
+
+          heart.style.setProperty(
+            "--rotation",
+            (Math.random() * 100 - 50) + "deg"
+          );
+
+          heart.style.setProperty(
+            "--heart-size",
+            (16 + Math.random() * 18) + "px"
+          );
+
+          document.body.appendChild(heart);
+
+          heart.addEventListener("animationend", () => {
+            heart.remove();
+          });
+        }
       });
-
-      cat.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (Math.hypot(dx, dy) > 6) moved = true;
-
-        const maxX = window.innerWidth - cat.offsetWidth;
-        const maxY = window.innerHeight - cat.offsetHeight;
-        const nextX = Math.max(-24, Math.min(maxX + 24, e.clientX - offsetX));
-        const nextY = Math.max(-24, Math.min(maxY + 24, e.clientY - offsetY));
-
-        cat.style.left = nextX + "px";
-        cat.style.top = nextY + "px";
-      });
-
-      const finishD
+    });
+  </script>
+</body>
+</html>
