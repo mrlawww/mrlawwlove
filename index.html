@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Лерочка, с Новым годом!</title>
+
   <style>
     @font-face {
       font-family: "Handgeschrieben";
@@ -296,8 +297,14 @@
       text-align: left;
     }
 
-    .message p + p {
+    .message p {
       margin-top: 10px;
+      opacity: 0;
+    }
+
+    .message p.typing,
+    .message p.finished {
+      opacity: 1;
     }
 
     .love {
@@ -334,7 +341,10 @@
     body.opened .cat-bl { animation: peek-bl 4.8s ease-in-out infinite 1s; }
     body.opened .cat-br { animation: peek-br 5.2s ease-in-out infinite 0.3s; }
 
-    .cat.pop { animation-play-state: paused !important; }
+    .cat.pop {
+      animation-play-state: paused !important;
+    }
+
     .cat-tl.pop { transform: translate(18px, 18px) rotate(18deg) scale(1.08); }
     .cat-tr.pop { transform: translate(-18px, 18px) rotate(-18deg) scale(1.08); }
     .cat-bl.pop { transform: translate(18px, -18px) rotate(-14deg) scale(1.08); }
@@ -378,10 +388,12 @@
         transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
         opacity: 0;
       }
+
       15% {
         opacity: 1;
         transform: translate(-50%, -50%) scale(1.3) rotate(10deg);
       }
+
       100% {
         transform:
           translate(
@@ -395,6 +407,7 @@
     }
   </style>
 </head>
+
 <body>
   <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
 
@@ -415,6 +428,7 @@
       <div class="intro-angel-slot intro-angel-l" data-angel-src="angel1.png">
         <div class="angel-placeholder">angel1.png</div>
       </div>
+
       <div class="intro-angel-slot intro-angel-r" data-angel-src="angel2.png">
         <div class="angel-placeholder">angel2.png</div>
       </div>
@@ -436,16 +450,20 @@
 
   <main class="card">
     <h1>Лерочка, с Новым годом! Любовь мояя</h1>
+
     <div class="message">
       <p>
         Спасибо, что ты самая лучшая девушка. Ты очень старательная, внимательная и добрая, а ещё самая красиваяя &lt;3
       </p>
+
       <p>
         Надеюсь, что грусть, которая была у тебя в этом году, не перейдёт в новый год, ведь я хочу пожелать тебе самого счастливого, прекрасного и чудесного Нового года! Чтобы у тебя точно сбылись все цели, которые ты запланировала, и чтобы ты стала ещё удачливее, чем в прошлом году.
       </p>
+
       <p>
         Самое главное - не болей в этом новом году так много, ешь хорошо и вкусно, и знай, что я буду с тобой всегда. Ты для меня очень-очень много значишь.
       </p>
+
       <p class="love">Я тебя люблю ♡</p>
     </div>
   </main>
@@ -459,8 +477,13 @@
 
     function updateAudioIcon() {
       const isPlaying = !bgMusic.paused;
+
       audioToggle.textContent = isPlaying ? "🔇" : "🔊";
-      const label = isPlaying ? "Выключить песню" : "Включить песню";
+
+      const label = isPlaying
+        ? "Выключить песню"
+        : "Включить песню";
+
       audioToggle.setAttribute("aria-label", label);
       audioToggle.title = label;
     }
@@ -468,7 +491,41 @@
     openBtn.addEventListener("click", () => {
       introScreen.classList.add("hidden");
       document.body.classList.add("opened");
+
       bgMusic.play().then(updateAudioIcon).catch(updateAudioIcon);
+
+      const paragraphs = document.querySelectorAll(".message p");
+      let paragraphIndex = 0;
+
+      function typeParagraph() {
+        if (paragraphIndex >= paragraphs.length) return;
+
+        const paragraph = paragraphs[paragraphIndex];
+        const text = paragraph.textContent.trim();
+
+        paragraph.textContent = "";
+        paragraph.classList.add("typing");
+
+        let charIndex = 0;
+
+        function typeChar() {
+          if (charIndex < text.length) {
+            paragraph.textContent += text.charAt(charIndex);
+            charIndex++;
+
+            setTimeout(typeChar, 35);
+          } else {
+            paragraph.classList.add("finished");
+            paragraphIndex++;
+
+            setTimeout(typeParagraph, 500);
+          }
+        }
+
+        typeChar();
+      }
+
+      setTimeout(typeParagraph, 800);
     });
 
     audioToggle.addEventListener("click", () => {
@@ -482,18 +539,23 @@
 
     document.querySelectorAll(".intro-angel-slot").forEach((slot) => {
       const src = slot.dataset.angelSrc;
+
       if (!src) return;
+
       const img = new Image();
       img.alt = "Ангел";
+
       img.onload = () => {
         slot.innerHTML = "";
         slot.appendChild(img);
       };
+
       img.src = src;
     });
 
     const snowCanvas = document.getElementById("snowCanvas");
     const snowCtx = snowCanvas.getContext("2d");
+
     let width = 0;
     let height = 0;
     let flakes = [];
@@ -501,7 +563,9 @@
     function initSnow() {
       width = snowCanvas.width = window.innerWidth;
       height = snowCanvas.height = window.innerHeight;
+
       const count = Math.min(90, Math.floor((width * height) / 9000));
+
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -519,8 +583,10 @@
 
     function drawSnow() {
       snowCtx.clearRect(0, 0, width, height);
+
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
+
         f.wobble += f.wobbleSpeed;
         f.y += f.speedY;
         f.x += f.speedX + Math.sin(f.wobble) * 0.45;
@@ -529,6 +595,7 @@
           f.y = -10;
           f.x = Math.random() * width;
         }
+
         if (f.x > width + 10) f.x = -10;
         if (f.x < -10) f.x = width + 10;
 
@@ -537,12 +604,18 @@
         snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
         snowCtx.fill();
       }
+
       requestAnimationFrame(drawSnow);
     }
 
     requestAnimationFrame(drawSnow);
 
-    const catSources = ["cat1.png", "cat2.png", "cat3.png", "cat4.png"];
+    const catSources = [
+      "cat1.png",
+      "cat2.png",
+      "cat3.png",
+      "cat4.png"
+    ];
 
     const spinSpots = [
       { top: "10%", left: "16%", size: 46, dur: 11, dir: "normal", alpha: 0.28 },
@@ -557,15 +630,19 @@
 
     spinSpots.forEach((spot, idx) => {
       const img = document.createElement("img");
+
       img.src = catSources[idx % catSources.length];
       img.alt = "";
       img.className = "spin-cat";
+
       img.style.top = spot.top;
       img.style.left = spot.left;
+
       img.style.setProperty("--size", spot.size + "px");
       img.style.setProperty("--dur", spot.dur + "s");
       img.style.setProperty("--dir", spot.dir);
       img.style.setProperty("--alpha", spot.alpha);
+
       spinningLayer.appendChild(img);
     });
 
@@ -574,6 +651,7 @@
         cat.classList.toggle("pop");
 
         const rect = cat.getBoundingClientRect();
+
         const centerX = rect.left + rect.width / 2;
         const centerY = rect.top + rect.height / 2;
 
@@ -581,11 +659,13 @@
 
         for (let i = 0; i < heartCount; i++) {
           const heart = document.createElement("span");
+
           heart.className = "heart-burst";
           heart.textContent = "♡";
 
-          const angle = (Math.PI * 2 * i / heartCount)
-            + (Math.random() - 0.5) * 0.5;
+          const angle =
+            (Math.PI * 2 * i / heartCount) +
+            (Math.random() - 0.5) * 0.5;
 
           const distance = 55 + Math.random() * 95;
 
